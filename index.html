@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>השוואה וסינון מחקרים – בינה 1</title>
+  <style>
+    :root {
+      --bg: #f4f7f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafb;
+      --text: #16242b;
+      --muted: #52636d;
+      --border: #dce4e8;
+      --accent: #0f5e6e;
+      --accent-hover: #0b4956;
+      --accent-soft: #e6f2f5;
+      --israel-bg: #e3f4f0;
+      --israel-text: #0f6254;
+      --abroad-bg: #e8eef9;
+      --abroad-text: #274a8b;
+      --review-bg: #fdf1dc;
+      --review-text: #8b5409;
+      --caveat-bg: #fffaf0;
+      --caveat-border: #edd5a3;
+      --shadow-sm: 0 2px 8px rgba(15, 42, 54, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 42, 54, 0.09);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Heebo", "Rubik", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: min(1240px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header.page-header {
+      background: linear-gradient(135deg, #0e4d5a 0%, #136c7e 100%);
+      color: #ffffff;
+      padding: 36px 0 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    header.page-header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 920px;
+    }
+
+    .research-question {
+      margin: 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border-right: 3px solid rgba(255, 255, 255, 0.65);
+      font-size: 0.94rem;
+      color: rgba(255, 255, 255, 0.95);
+      max-width: 960px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 247, 248, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .toolbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 94, 110, 0.25);
+    }
+
+    .filter-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    .filter-btn.active .filter-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .status-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      font-size: 0.9rem;
+    }
+
+    .results-count {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .filter-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    main {
+      padding: 26px 0 40px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .study-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .study-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #c5d4dc;
+    }
+
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .study-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-israel {
+      background: var(--israel-bg);
+      color: var(--israel-text);
+    }
+
+    .badge-abroad {
+      background: var(--abroad-bg);
+      color: var(--abroad-text);
+    }
+
+    .badge-review {
+      background: var(--review-bg);
+      color: var(--review-text);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.16rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      flex: 1;
+    }
+
+    .field {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+      letter-spacing: 0.01em;
+    }
+
+    .caveat-box {
+      background: var(--caveat-bg);
+      border: 1px solid var(--caveat-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: #5b3c0b;
+    }
+
+    .caveat-box .field-label {
+      color: #8b5409;
+    }
+
+    .stat {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: "Segoe UI", Consolas, Arial, sans-serif;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ltr-text {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      text-align: left;
+    }
+
+    .citation-details {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .citation-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      list-style-position: inside;
+      user-select: none;
+    }
+
+    .citation-details summary:hover {
+      color: var(--accent);
+    }
+
+    .citation-text {
+      margin: 8px 0 0;
+      color: var(--text);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .card-footer {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 7px 14px;
+      border-radius: 8px;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .source-link:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .link-type {
+      font-size: 0.78rem;
+      color: var(--muted);
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    footer.page-footer {
+      margin-top: 10px;
+      padding: 24px 0 42px;
+    }
+
+    .method-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .method-note h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .method-note ul {
+      margin: 0;
+      padding: 0 20px 0 0;
+      font-size: 0.91rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .method-note li strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        width: calc(100% - 20px);
+      }
+
+      header.page-header {
+        padding: 24px 0 22px;
+      }
+
+      .toolbar-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .status-group {
+        align-items: flex-start;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <div class="container">
+      <span class="eyebrow">בינה 1 · 13 מקורות (2018–2026)</span>
+      <h1>השוואה וסינון מחקרים ומקורות</h1>
+      <p class="subtitle">
+        <strong>נושא העבודה:</strong> השפעת מנהיגות מעצבת של הממונה הישיר על שביעות רצון ותחושת הישג והצלחה בביצוע משימות בקרב אחים ואחיות בבתי חולים ציבוריים בישראל.
+      </p>
+      <p class="research-question">
+        <strong>שאלת המחקר:</strong> כיצד, ובאילו תנאים ומנגנוני תיווך, מנהיגות מעצבת של הממונה הישיר – המתבטאת במתן דוגמה אישית, השראה, הקשבה ויצירת תחושת שייכות ורוגע – משפיעה על שביעות הרצון ותחושת ההישג וההצלחה בביצוע המשימות בקרב אחים ואחיות בבתי חולים ציבוריים בישראל?
+      </p>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="סינון מחקרים">
+    <div class="container toolbar-inner">
+      <div class="filters" role="group" aria-label="כפתורי סינון">
+        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
+          <span>הכל</span>
+          <span class="filter-count">13</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="israel" aria-pressed="false">
+          <span>ישראל</span>
+          <span class="filter-count">5</span>
+        </button>
+        <button type="button" class="filter-btn" data-filter="abroad" aria-pressed="false">
+          <span>חו"ל</span>
+          <span class="filter-count">8</span>
+        </button>
+      </div>
+      <div class="status-group">
+        <span class="results-count" id="resultsCount" aria-live="polite">מציג 13 מתוך 13 מקורות</span>
+        <span class="filter-hint" id="filterHint">לחיצה על "הכל" מציגה את כל 13 המקורות</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section class="cards-grid" id="cardsGrid" aria-label="כרטיסי מחקרים"></section>
+  </main>
+
+  <footer class="page-footer">
+    <div class="container">
+      <div class="method-note">
+        <h2>הערה מתודולוגית מהמקור (בינה 1.md)</h2>
+        <ul>
+          <li>כל 13 המקורות עומדים בטווח השנים 2016–2026 (בפועל 2018–2026) ומתמקדים במערכת הבריאות ובאחים ואחיות בבתי חולים.</li>
+          <li>בתיקייה המקומית לא שמורים קובצי PDF מלאים למאמרים אלו, ולכן כל הסיכומים מבוססים בדיוק על המידע, הנתונים וקישורי ה-DOI המופיעים ב-<code>בינה 1.md</code> ללא השלמת פרטים שלא אומתו.</li>
+          <li><strong>פער המחקר המרכזי שעולה מהסינתזה:</strong> חסר מחקר ישראלי אורכי ורב-מחלקתי הבודק בו-זמנית מנהיגות מעצבת (דוגמה אישית והשראה) של הממונה הישיר + שביעות רצון מתחושת הישג והצלחה בביצוע משימות + ביצועים קליניים ובטיחות המטופל.</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const STUDIES = [
+      {
+        id: 1,
+        title: "משרד הבריאות (2026)",
+        categories: ["israel"],
+        citation: "משרד הבריאות (אפריל, 2026). התוכנית הלאומית לחיזוק עובדי מערכת הבריאות ומניעת שחיקה: ממצאי הסקר לשנת 2025.",
+        citationLtr: false,
+        url: "https://www.gov.il/he/departments/units/healthcare-professionals-burnout-prevention",
+        linkLabel: "קישור מאומת",
+        linkType: "gov.il",
+        context: "ישראל – סקר לאומי במערכת הבריאות.",
+        whatTested: "הסקר הלאומי לחוסן ושחיקה במערכת הבריאות לשנת 2025 – מיפוי ממדי השחיקה הפיזית, הרגשית והקוגניטיבית.",
+        sample: "58,273 עובדות ועובדים (כ-32% מכלל עובדי מערכת הבריאות בישראל) – צוותים רפואיים ומנהליים.",
+        findings: "ממפה את היקף וממדי השחיקה הפיזית, הרגשית והקוגניטיבית בצוותים רפואיים ומנהליים וממחיש כי מדובר בתופעה מערכתית רחבה בישראל.",
+        caveatLabel: "",
+        caveats: "",
+        contribution: "מבסס את רקע השחיקה והעומס המערכתי בישראל ואת גבולות השפעת המנהל הישיר. מופיע ב<strong>סעיף 1</strong> וב<strong>סעיף 4</strong>."
+      },
+      {
+        id: 2,
+        title: "Gendler et al. (2025)",
+        categories: ["israel"],
+        citation: "Gendler, Y., Lani, O., Danieli, T., Dayan, Y., Jbara, M., Shorer, T., Brodezky, T., & Blau, A. (2025). The Mediating Effect of Burnout and Job Satisfaction on the Relationship Between Professional Identity, Occupational Stress, and Turnover Intentions in the Post-Pandemic Era. Worldviews on Evidence-Based Nursing, 22(2).",
+        citationLtr: true,
+        url: "https://doi.org/10.1111/wvn.70014",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "ישראל – עידן שלאחר הקורונה (איסוף נתונים: יוני 2023–ינואר 2024).",
+        whatTested: "הקשר בין זהות מקצועית, לחץ תעסוקתי, שחיקה, שביעות רצון וכוונות עזיבה (כולל בחינת שחיקה ושביעות רצון כמתווכים).",
+        sample: "338 אחיות ואחים ב-4 בתי חולים בישראל.",
+        findings: "לחץ תעסוקתי הגביר שחיקה והפחית שביעות רצון, בעוד זהות מקצועית הפחיתה שחיקה והעלתה שביעות רצון; שחיקה ושביעות רצון תיווכו את הקשר לכוונות עזיבה.",
+        caveatLabel: "סייגים / מגבלות",
+        caveats: "לא מדד מנהיגות מעצבת ישירות אלא זהות מקצועית ולחץ תעסוקתי, ונשען על מערך חתך בדיווח עצמי שאינו מאפשר הוכחת סיבתיות חד-כיוונית.",
+        contribution: "משמש עוגן ישראלי עדכני מ-4 בתי חולים על שביעות רצון, לחץ ושחיקה, ומזכיר שגורמים מקצועיים ומבניים משפיעים במקביל למנהיגות. מופיע ב<strong>סעיף 1</strong>, <strong>סעיף 4</strong> ו<strong>סעיף 5</strong>."
+      },
+      {
+        id: 3,
+        title: "Jønsson, Bahat, & Barattucci (2021)",
+        categories: ["israel"],
+        citation: "Jønsson, T. F., Bahat, E., & Barattucci, M. (2021). How are empowering leadership, self-efficacy and innovative behavior related to nurses' agency in distributed leadership in Denmark, Italy and Israel? Journal of Nursing Management, 29(6), 1517–1524.",
+        citationLtr: true,
+        url: "https://doi.org/10.1111/jonm.13298",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "מחקר בין-לאומי ב-3 מדינות – כולל ישראל (דנמרק, איטליה וישראל).",
+        whatTested: "הקשר בין מנהיגות מעצימה, מסוגלות עצמית בעבודה, השתתפות פעילה במנהיגות מבוזרת והתנהגות חדשנית בעבודה.",
+        sample: "<span class=\"stat\">N = 1,174</span> אחיות ואחים – בהם <strong>239 בישראל</strong>, 226 באיטליה ו-709 בדנמרק.",
+        findings: "מנהיגות מעצימה ומסוגלות עצמית בעבודה נקשרו באופן מובהק להשתתפות פעילה במנהיגות מבוזרת ולהתנהגות חדשנית בעבודה בכל שלוש המדינות.",
+        caveatLabel: "",
+        caveats: "",
+        contribution: "מחבר בין הנהגה מעצימה למסוגלות עצמית בעבודה בקרב אחיות ואחים גם בישראל. מופיע ב<strong>סעיף 1</strong>, <strong>סעיף 3</strong> ו<strong>סעיף 5</strong>."
+      },
+      {
+        id: 4,
+        title: "Kadosh & Rozani (2025)",
+        categories: ["israel"],
+        citation: "Kadosh, E., & Rozani, V. (2025). Impact of Leadership Style and Structural Empowerment on Nursing Group Power in ICU Settings: A Cross-Sectional Study. Nursing in Critical Care, 30(5), e70140.",
+        citationLtr: true,
+        url: "https://doi.org/10.1111/nicc.70140",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "ישראל – יחידות טיפול נמרץ בבית חולים כללי.",
+        whatTested: "סגנון מנהיגות של האחות האחראית, העצמה מבנית וכוח קבוצתי סיעודי (מחקר חתך).",
+        sample: "120 אחיות ואחים מוסמכים ביחידות טיפול נמרץ בבית חולים כללי בישראל (שיעור השבה: 89.5%).",
+        findings: "מנהיגות מעצבת של האחות האחראית הייתה הסגנון היחיד שנקשר בעקביות לכל 6 מרכיבי ההעצמה המבנית ולכוח הקבוצתי הסיעודי (<span class=\"stat\">β = 0.262, p = 0.004</span>), במודל שהסביר 48.3% מהשונות; בין מרכיבי ההעצמה הבולטים צוינו גישה למידע (<span class=\"stat\">β = 0.244, p = 0.004</span>), הזדמנויות (<span class=\"stat\">β = 0.184, p = 0.021</span>) וכוח בלתי-פורמלי (<span class=\"stat\">β = 0.160, p = 0.047</span>).",
+        caveatLabel: "סייגים / מגבלות",
+        caveats: "מחקר חתך בדיווח עצמי שאינו מוכיח סיבתיות חד-כיוונית; נערך בטיפול נמרץ בלבד ובדק העצמה מבנית וכוח קבוצתי ללא מדידה ישירה של שביעות רצון מתחושת הישג במשימה.",
+        contribution: "העדות הישראלית הישירה ביותר על מנהיגות מעצבת של הממונה הישיר בקרב אחיות ואחים. מופיע ב<strong>סעיף 1</strong>, <strong>סעיף 3</strong>, <strong>סעיף 4</strong> ו<strong>סעיף 5</strong>."
+      },
+      {
+        id: 5,
+        title: "Rave et al. (2025)",
+        categories: ["israel"],
+        citation: "Rave, R., Reuveni, Y., Itzchakov, G., & Weinstein, N. (2025). The Interactive Effect of Managers’ Listening Behaviors and Emotional Exhaustion on Turnover Intentions of Israeli Healthcare Staff: A Field Study During the COVID-19 Lockdowns. Journal of Healthcare Leadership, 17, 779–793.",
+        citationLtr: true,
+        url: "https://doi.org/10.2147/JHL.S552284",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "ישראל – מחקר שדה במערכת הבריאות בתקופת סגרי הקורונה (במסגרת מודל JD-R).",
+        whatTested: "איכות ההקשבה של מנהלים, תשישות רגשית וכוונות עזיבה.",
+        sample: "329 עובדי בריאות בישראל – 96 רופאים, <strong>103 אחיות ואחים</strong>, ו-130 עובדי תמיכה.",
+        findings: "איכות ההקשבה של המנהל ניבאה כוונות עזיבה נמוכות יותר, במיוחד בקרב עובדים בתשישות רגשית גבוהה.",
+        caveatLabel: "סייגים / ממצאים מסויגים",
+        caveats: "אפקט המגן של הקשבת המנהל היה מובהק בתשישות רגשית <strong>גבוהה</strong>, אך <strong>לא מובהק</strong> בתשישות רגשית נמוכה; בנוסף, הקשבת המנהל משמשת משאב מגן אך אינה מבטלת את העומסים המערכתיים.",
+        contribution: "ממחיש כיצד הקשבה מתחשבת של הממונה (המייצרת תחושת רוגע ושייכות) מגנה על צוותי הסיעוד, בעיקר תחת עומס רגשי גבוה. מופיע ב<strong>סעיף 1</strong>, <strong>סעיף 2</strong>, <strong>סעיף 4</strong> ומוזכר בטקסט <strong>סעיף 5</strong>."
+      },
+      {
+        id: 6,
+        title: "Alruwaili (2025)",
+        categories: ["abroad"],
+        citation: "Alruwaili, A. N. (2025). Transformational Nurse Leaders and Nurse Well-Being: Examining Mediating Influences of Organizational Justice and Quality of Work Life: A Mixed Methods Study. Journal of Nursing Management, 2025, 4577350.",
+        citationLtr: true,
+        url: "https://doi.org/10.1155/jonm/4577350",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "ערב הסעודית – מחקר שיטות משולבות (כמותי + איכותני).",
+        whatTested: "מנהיגות מעצבת, צדק ארגוני, איכות חיי עבודה, שחיקה, לחץ נתפס ושביעות רצון (לצד ארבעת ממדי המנהיגות המעצבת בניתוח האיכותני).",
+        sample: "580 אחיות ואחים ב-5 בתי חולים בערב הסעודית + 25 משתתפים בקבוצות מיקוד.",
+        findings: "מנהיגות מעצבת הפחיתה ישירות תשישות רגשית (<span class=\"stat\">β = -0.48, p &lt; 0.001</span>) ולחץ נתפס (<span class=\"stat\">β = -0.46, p &lt; 0.001</span>), והעלתה שביעות רצון (<span class=\"stat\">β = 0.53, p &lt; 0.001</span>), בתיווך צדק ארגוני ואיכות חיי עבודה. בניתוח האיכותני בלטו ארבעת הממדים המוכרים של מנהיגות מעצבת: השראה מוטיבציונית, התחשבות אישית, אתגור אינטלקטואלי והשפעה אידיאלית (דוגמה אישית).",
+        caveatLabel: "",
+        caveats: "",
+        contribution: "משלב ממצא כמותי ואיכותני, ומציג את מנגנון התיווך של צדק ארגוני ואיכות חיי עבודה וכן את ארבעת ממדי המנהיגות המעצבת. מופיע ב<strong>סעיף 1</strong>, <strong>סעיף 2</strong>, <strong>סעיף 3</strong> ומוזכר בטקסט <strong>סעיף 5</strong>."
+      },
+      {
+        id: 7,
+        title: "Boamah et al. (2018)",
+        categories: ["abroad"],
+        citation: "Boamah, S. A., Spence Laschinger, H. K., Wong, C. A., & Clarke, S. P. (2018). Effect of transformational leadership on job satisfaction and patient safety outcomes. Nursing Outlook, 66(2), 180–189.",
+        citationLtr: true,
+        url: "https://doi.org/10.1016/j.outlook.2017.10.004",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "קנדה – בתי חולים (מודל SEM).",
+        whatTested: "מנהיגות מעצבת, העצמה במקום העבודה, שביעות רצון ותוצאות בטיחות מטופלים.",
+        sample: "378 אחיות ואחים מוסמכים בבתי חולים בקנדה.",
+        findings: "מנהיגות מעצבת חיזקה העצמה במקום העבודה, וההעצמה הגבירה שביעות רצון והפחיתה אירועי בטיחות שליליים למטופלים (טעויות תרופתיות, נפילות וזיהומים).",
+        caveatLabel: "סייגים / מגבלות",
+        caveats: "מנהיגות מעצבת אינה פועלת בהכרח ישירות על בטיחות המטופל לבדה אלא עוברת דרך העצמה במקום העבודה ושביעות רצון; מדובר במחקר חתך בדיווח עצמי שאינו מוכיח סיבתיות חד-כיוונית.",
+        contribution: "מחבר מנהיגות מעצבת לשביעות רצון ולהצלחה קלינית בבטיחות המטופל דרך תיווך העצמה. מופיע ב<strong>סעיף 1</strong>, <strong>סעיף 3</strong>, <strong>סעיף 4</strong> ו<strong>סעיף 5</strong>."
+      },
+      {
+        id: 8,
+        title: "Gebreheat, Teame, & Costa (2023)",
+        categories: ["abroad", "review"],
+        citation: "Gebreheat, G., Teame, H., & Costa, E. I. (2023). The Impact of Transformational Leadership Style on Nurses’ Job Satisfaction: An Integrative Review. SAGE Open Nursing, 9.",
+        citationLtr: true,
+        url: "https://doi.org/10.1177/23779608231197428",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "סקירה אינטגרטיבית בינלאומית.",
+        whatTested: "השפעת סגנון מנהיגות מעצבת על שביעות רצון ושימור של אחיות ואחים.",
+        sample: "17 מחקרים שכללו יחד <strong>5,841 אחיות ואחים</strong>.",
+        findings: "ב-16 מתוך 17 המחקרים נמצאה השפעה חיובית מובהקת של מנהיגות מעצבת על שביעות רצון ושימור.",
+        caveatLabel: "",
+        caveats: "",
+        contribution: "מספק תמונת-על רחבה ואינטגרטיבית המבססת את עקביות הקשר שבין מנהיגות מעצבת לשביעות רצון בסיעוד. מופיע ב<strong>סעיף 1</strong> ו<strong>סעיף 2</strong>."
+      },
+      {
+        id: 9,
+        title: "Ibrahim et al. (2024)",
+        categories: ["abroad"],
+        citation: "Ibrahim, I. A., El-Monshed, A. H., Altheeb, M., & El-Sehrawy, M. G. (2024). Transformational Leadership, Psychological Empowerment, and Organizational Citizenship Behaviors among Nursing Workforce: A Single Mediation Analysis. Journal of Nursing Management, 2024, 9919371.",
+        citationLtr: true,
+        url: "https://doi.org/10.1155/2024/9919371",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "ערב הסעודית – בית חולים המלך חאלד (ניתוח תיווך יחיד).",
+        whatTested: "מנהיגות מעצבת, העצמה פסיכולוגית והתנהגות אזרחית ארגונית (OCB).",
+        sample: "305 אחיות ואחים מוסמכים.",
+        findings: "נמצאו קשרים חיוביים בין מנהיגות מעצבת להעצמה פסיכולוגית (<span class=\"stat\">r = 0.507</span>) ולהתנהגות אזרחית ארגונית (<span class=\"stat\">r = 0.445</span>); העצמה פסיכולוגית תיווכה את הקשר ביניהן.",
+        caveatLabel: "סייגים / מגבלות",
+        caveats: "מחקר חתך בדיווח עצמי שאינו מאפשר הוכחת סיבתיות חד-כיוונית.",
+        contribution: "מדגים כיצד מנהיגות מעצבת מניעה תרומה מעבר להגדרת התפקיד דרך העצמה פסיכולוגית. מופיע ב<strong>סעיף 1</strong> (פירוט ופערים מתודולוגיים), <strong>סעיף 3</strong> ו<strong>סעיף 4</strong>."
+      },
+      {
+        id: 10,
+        title: "Jiang (2026)",
+        categories: ["abroad"],
+        citation: "Jiang, Y. (2026). Transformational Leadership and Nurse Job Performance Through Self-Efficacy in Chinese Tertiary Hospitals. Nursing Open, 13(5), e70579.",
+        citationLtr: true,
+        url: "https://doi.org/10.1002/nop2.70579",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "סין – בתי חולים שלישוניים.",
+        whatTested: "הקשר בין מנהיגות מעצבת, מסוגלות עצמית וביצועי עבודה.",
+        sample: "אחיות ואחים בבתי חולים שלישוניים בסין (גודל המדגם המדויק לא פורט בקובץ בינה 1.md).",
+        findings: "מנהיגות מעצבת נקשרה באופן חיובי לביצועי העבודה של אחיות ואחים, בתיווך מסוגלות עצמית.",
+        caveatLabel: "",
+        caveats: "",
+        contribution: "מתייחס ישירות למסלול מנהיגות מעצבת ← מסוגלות עצמית ← ביצוע משימות. מופיע ב<strong>סעיף 1</strong> (פירוט), <strong>סעיף 3</strong> ו<strong>סעיף 5</strong>."
+      },
+      {
+        id: 11,
+        title: "Niinihuhta & Häggman-Laitila (2022)",
+        categories: ["abroad", "review"],
+        citation: "Niinihuhta, M., & Häggman-Laitila, A. (2022). A systematic review of the relationships between nurse leaders' leadership styles and nurses' work-related well-being. International Journal of Nursing Practice, 28(5), e13040.",
+        citationLtr: true,
+        url: "https://doi.org/10.1111/ijn.13040",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "סקירה שיטתית בינלאומית.",
+        whatTested: "הקשר בין סגנונות מנהיגות של מנהלי סיעוד לבין שחיקה ורווחה תעסוקתית של אחיות ואחים.",
+        sample: "סקירה שיטתית של 17 מחקרים כמותיים.",
+        findings: "מבחינה בין סגנונות תומכים ויחסיים לבין סגנונות הרסניים הפוגעים ברווחה התעסוקתית; מראה כי השפעת הסגנונות על שחיקה מתווכת על ידי אמון במנהל, העצמה, תשישות רגשית ושביעות רצון.",
+        caveatLabel: "סייגים / מגבלות",
+        caveats: "מדגישה כי רווחה תעסוקתית בספרות נמדדת לרוב דרך שחיקה בלבד.",
+        contribution: "ממפה את מתווכי הרווחה והשחיקה ואת הפער בין מנהיגות תומכת להרסנית. מופיע ב<strong>סעיף 1</strong> (פירוט), <strong>סעיף 2</strong>, <strong>סעיף 3</strong> ו<strong>סעיף 4</strong>."
+      },
+      {
+        id: 12,
+        title: "Nurmeksela, Schavoronkoff, & Jokiniemi (2025)",
+        categories: ["abroad"],
+        citation: "Nurmeksela, A., Schavoronkoff, K., & Jokiniemi, K. (2025). The Impact of Nurse Managers' Transformational Leadership on Nurses' Work Engagement: A Cross-Sectional Study. Journal of Nursing Management, 2025, 9980485.",
+        citationLtr: true,
+        url: "https://doi.org/10.1155/jonm/9980485",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "פינלנד – בתי חולים (מחקר חתך).",
+        whatTested: "מנהיגות מעצבת של מנהלי סיעוד ומעורבות בעבודה (לפי מדד <span class=\"stat\">UWES-9</span>).",
+        sample: "אחיות ואחים בבתי חולים בפינלנד (גודל המדגם המדויק לא פורט בקובץ בינה 1.md).",
+        findings: "נמצא קשר חיובי מובהק בין מנהיגות מעצבת של מנהלי סיעוד לבין מעורבות בעבודה (<span class=\"stat\">UWES-9</span>).",
+        caveatLabel: "סייגים / מגבלות",
+        caveats: "החוקרים מזהירים כי המדגם מגיע ממערכת הבריאות בפינלנד ויש לנקוט זהירות בהכללה למדינות ומערכות בריאות אחרות; בנוסף זהו מחקר חתך בדיווח עצמי.",
+        contribution: "מאשש תרומה של מנהיגות מעצבת למעורבות פעילה בעבודה בהקשר אירופאי, לצד חידוד סייג ההכללה התרבותית לישראל. מופיע ב<strong>סעיף 1</strong> ו<strong>סעיף 4</strong>."
+      },
+      {
+        id: 13,
+        title: "Specchia et al. (2021)",
+        categories: ["abroad", "review"],
+        citation: "Specchia, M. L., Cozzolino, M. R., Carini, E., Di Pilla, A., Galletti, C., Ricciardi, W., & Damiani, G. (2021). Leadership Styles and Nurses' Job Satisfaction. Results of a Systematic Review. International Journal of Environmental Research and Public Health, 18(4), 1552.",
+        citationLtr: true,
+        url: "https://doi.org/10.3390/ijerph18041552",
+        linkLabel: "פתיחת DOI",
+        linkType: "doi.org",
+        context: "סקירה שיטתית בינלאומית.",
+        whatTested: "השוואה בין סגנונות מנהיגות שונים והקשר שלהם לשביעות הרצון של אחיות ואחים.",
+        sample: "12 מחקרים שסוננו מתוך 11,813 רשומות.",
+        findings: "ב-88% מהמחקרים נמצא קשר מובהק בין סגנון מנהיגות לשביעות רצון. מנהיגות מעצבת – ולאחריה סגנונות אותנטי, מהדהד ומשרת – הובילה בקשרים החיוביים; מנהיגות פסיבית-נמנעת נמצאה שלילית בעקביות; מנהיגות עסקאית הראתה תוצאות מעורבות (חיוביות ושליליות לפי ההקשר).",
+        caveatLabel: "סייגים / מגבלות",
+        caveats: "מדגישה את הצורך להיזהר מהכללה בין מדינות ומערכות בריאות שונות ומהכללה פשטנית על סגנונות לא-מעצבים.",
+        contribution: "מספקת השוואה מסודרת בין סגנונות מנהיגות שונים בסיעוד (מעצבת, עסקאית ופסיבית-נמנעת). מופיע ב<strong>סעיף 1</strong>, <strong>סעיף 2</strong>, <strong>סעיף 4</strong> ומוזכר בטקסט <strong>סעיף 5</strong>."
+      }
+    ];
+
+    const FILTER_LABELS = {
+      all: "הכל",
+      israel: "ישראל",
+      abroad: 'חו"ל'
+    };
+
+    let activeFilter = "all";
+
+    const cardsGrid = document.getElementById("cardsGrid");
+    const resultsCount = document.getElementById("resultsCount");
+    const filterHint = document.getElementById("filterHint");
+    const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderBadges(categories) {
+      const badges = [];
+      if (categories.includes("israel")) {
+        badges.push('<span class="badge badge-israel">ישראל</span>');
+      } else if (categories.includes("abroad")) {
+        badges.push('<span class="badge badge-abroad">חו"ל</span>');
+      }
+      if (categories.includes("review")) {
+        badges.push('<span class="badge badge-review">סקירה</span>');
+      }
+      return badges.join("");
+    }
+
+    function renderCards() {
+      const visibleStudies = activeFilter === "all"
+        ? STUDIES
+        : STUDIES.filter((study) => study.categories.includes(activeFilter));
+
+      cardsGrid.innerHTML = visibleStudies
+        .map((study) => {
+          const caveatHtml = study.caveats
+            ? `
+              <div class="caveat-box">
+                <span class="field-label">${escapeHtml(study.caveatLabel)}</span>
+                <div>${study.caveats}</div>
+              </div>
+            `
+            : "";
+
+          const citationDir = study.citationLtr ? 'dir="ltr" class="citation-text ltr-text"' : 'class="citation-text"';
+
+          return `
+            <article class="study-card">
+              <div class="card-header">
+                <div class="card-top-row">
+                  <span class="study-num">מקור ${study.id}</span>
+                  <div class="badges">${renderBadges(study.categories)}</div>
+                </div>
+                <h2 class="card-title">${escapeHtml(study.title)}</h2>
+              </div>
+
+              <div class="card-body">
+                <p class="field">
+                  <span class="field-label">מדינה / הקשר</span>
+                  ${study.context}
+                </p>
+                <p class="field">
+                  <span class="field-label">אוכלוסייה ומדגם</span>
+                  ${study.sample}
+                </p>
+                <p class="field">
+                  <span class="field-label">מה נבדק</span>
+                  ${study.whatTested}
+                </p>
+                <p class="field">
+                  <span class="field-label">ממצאים עיקריים</span>
+                  ${study.findings}
+                </p>
+                ${caveatHtml}
+                <p class="field">
+                  <span class="field-label">תרומה לעבודה ושימוש ב-בינה 1.md</span>
+                  ${study.contribution}
+                </p>
+                <details class="citation-details">
+                  <summary>פרטים ביבליוגרפיים</summary>
+                  <p ${citationDir}>${escapeHtml(study.citation)}</p>
+                </details>
+              </div>
+
+              <div class="card-footer">
+                <a class="source-link" href="${escapeHtml(study.url)}" target="_blank" rel="noopener noreferrer">
+                  <span>${escapeHtml(study.linkLabel)}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+                <span class="link-type">${escapeHtml(study.linkType)}</span>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      if (activeFilter !== "all") {
+        resultsCount.textContent = `מציג ${visibleStudies.length} מתוך ${STUDIES.length} מקורות (${FILTER_LABELS[activeFilter]})`;
+        filterHint.textContent = 'לחצי על "הכל" כדי להציג את כל 13 המקורות';
+      } else {
+        resultsCount.textContent = `מציג ${STUDIES.length} מתוך ${STUDIES.length} מקורות`;
+        filterHint.textContent = "בחרי קטגוריה כדי לסנן את המחקרים";
+      }
+
+      filterButtons.forEach((btn) => {
+        const isActive = btn.dataset.filter === activeFilter;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selected = btn.dataset.filter;
+        activeFilter = selected === "all" ? "all" : (activeFilter === selected ? "all" : selected);
+        renderCards();
+      });
+    });
+
+    renderCards();
+  </script>
+</body>
+</html>
